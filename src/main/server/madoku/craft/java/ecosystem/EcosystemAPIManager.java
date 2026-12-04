@@ -307,7 +307,7 @@ final class EcosystemAPIManager {
 		for (ServerLevel level : server.getAllLevels()) {
 			level.getChunkSource().chunkMap.forEachReadyToSendChunk((LevelChunk chunk) -> {
 				if (chunk != null) {
-					loadPersistedChunkData(level, chunk.getPos().x(), chunk.getPos().z());
+					loadPersistedChunkData(level, chunk.getPos().x, chunk.getPos().z);
 				}
 			});
 		}

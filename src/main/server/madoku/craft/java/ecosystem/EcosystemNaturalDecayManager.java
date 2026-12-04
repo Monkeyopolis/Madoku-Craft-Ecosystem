@@ -369,8 +369,8 @@ public final class EcosystemNaturalDecayManager {
 		long currentAbsoluteDayTime = event.currentAbsoluteDayTime() == Long.MIN_VALUE
 			? EcosystemAPIManager.resolveCachedAbsoluteDayTime(world)
 			: event.currentAbsoluteDayTime();
-		int chunkX = event.chunk().getPos().x();
-		int chunkZ = event.chunk().getPos().z();
+		int chunkX = event.chunk().getPos().x;
+		int chunkZ = event.chunk().getPos().z;
 		EcosystemAPIManager.ChunkRefKey chunkKey = new EcosystemAPIManager.ChunkRefKey(
 			EcosystemAPIManager.levelId(world), chunkX, chunkZ
 		);
@@ -687,8 +687,8 @@ public final class EcosystemNaturalDecayManager {
 
 		int x = surfaceGroundPosition.getX();
 		int z = surfaceGroundPosition.getZ();
-		int chunkX = chunk.getPos().x();
-		int chunkZ = chunk.getPos().z();
+		int chunkX = chunk.getPos().x;
+		int chunkZ = chunk.getPos().z;
 		EcosystemAPIManager.ChunkRefKey chunkKey = new EcosystemAPIManager.ChunkRefKey(
 			EcosystemAPIManager.levelId(world), chunkX, chunkZ
 		);

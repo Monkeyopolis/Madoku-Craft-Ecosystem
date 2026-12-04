@@ -80,8 +80,8 @@ public final class EcosystemChunkTickAPIManager {
 		String currentLevelId = EcosystemAPIManager.levelId(level);
 		EcosystemAPIManager.ChunkRefKey chunkKey = new EcosystemAPIManager.ChunkRefKey(
 			currentLevelId,
-			chunk.getPos().x(),
-			chunk.getPos().z()
+			chunk.getPos().x,
+			chunk.getPos().z
 		);
 		long currentGameTime = level.getGameTime();
 		long currentAbsoluteDayTime = EcosystemAPIManager.resolveCachedAbsoluteDayTime(

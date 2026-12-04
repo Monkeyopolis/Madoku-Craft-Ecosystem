@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.tags.TagKey;
 import net.minecraft.data.worldgen.features.TreeFeatures;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,7 +90,7 @@ public final class EcosystemNaturalGrowthManager {
 	static final Map<EcosystemAPIManager.ChunkRefKey, Map<Long, EcosystemAPIManager.FoliageCandidateState>> foliageCandidatesByChunk = new LinkedHashMap<>();
 	private static final Map<EcosystemAPIManager.ChunkRefKey, Double> NEXT_CANDIDATE_DUE_BY_CHUNK = new LinkedHashMap<>();
 	private static final Map<EcosystemAPIManager.ChunkRefKey, Long> MAX_CANDIDATE_LAST_PROCESSED_BY_CHUNK = new LinkedHashMap<>();
-	private static final Map<RegistryAccess, Map<ResourceKey<Feature>, Optional<Holder.Reference<Feature>>>> TREE_FEATURE_HOLDER_CACHE = new IdentityHashMap<>();
+	private static final Map<RegistryAccess, Map<ResourceKey<ConfiguredFeature<?, ?>>, Optional<Holder.Reference<ConfiguredFeature<?, ?>>>>> TREE_FEATURE_HOLDER_CACHE = new IdentityHashMap<>();
 
 	private EcosystemNaturalGrowthManager() {
 	}
@@ -645,7 +645,7 @@ public final class EcosystemNaturalGrowthManager {
 			setBlockAndUpdate(world, treePos, Blocks.AIR.defaultBlockState());
 		}
 
-		ResourceKey<Feature> featureKey = treeFeatureKeyForType(treeType, world);
+		ResourceKey<ConfiguredFeature<?, ?>> featureKey = treeFeatureKeyForType(treeType, world);
 		if (featureKey == null) {
 			if (replacedState.is(Blocks.SNOW) && world.getBlockState(treePos).isAir()) {
 				setBlockAndUpdate(world, treePos, replacedState);
@@ -653,7 +653,7 @@ public final class EcosystemNaturalGrowthManager {
 			return false;
 		}
 
-		Holder.Reference<Feature> featureHolder = resolveTreeFeatureHolder(world, featureKey);
+		Holder.Reference<ConfiguredFeature<?, ?>> featureHolder = resolveTreeFeatureHolder(world, featureKey);
 		if (featureHolder == null) {
 			if (replacedState.is(Blocks.SNOW) && world.getBlockState(treePos).isAir()) {
 				setBlockAndUpdate(world, treePos, replacedState);
@@ -1036,26 +1036,26 @@ public final class EcosystemNaturalGrowthManager {
 		return tryPlaceWeightedFoliageTarget(world, growPos, buildDesertFoliagePlacements());
 	}
 
-	private static Holder.Reference<Feature> resolveTreeFeatureHolder(ServerLevel world, ResourceKey<Feature> featureKey) {
+	private static Holder.Reference<ConfiguredFeature<?, ?>> resolveTreeFeatureHolder(ServerLevel world, ResourceKey<ConfiguredFeature<?, ?>> featureKey) {
 		if (world == null || featureKey == null) {
 			return null;
 		}
 
 		RegistryAccess registryAccess = world.registryAccess();
-		Map<ResourceKey<Feature>, Optional<Holder.Reference<Feature>>> holdersByKey = TREE_FEATURE_HOLDER_CACHE.computeIfAbsent(
+		Map<ResourceKey<ConfiguredFeature<?, ?>>, Optional<Holder.Reference<ConfiguredFeature<?, ?>>>> holdersByKey = TREE_FEATURE_HOLDER_CACHE.computeIfAbsent(
 			registryAccess,
 			ignored -> new LinkedHashMap<>()
 		);
-		Optional<Holder.Reference<Feature>> cached = holdersByKey.get(featureKey);
+		Optional<Holder.Reference<ConfiguredFeature<?, ?>>> cached = holdersByKey.get(featureKey);
 		if (cached == null) {
-			HolderGetter<Feature> configuredFeatures = registryAccess.lookupOrThrow(Registries.FEATURE);
+			HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = registryAccess.lookupOrThrow(Registries.CONFIGURED_FEATURE);
 			cached = configuredFeatures.get(featureKey);
 			holdersByKey.put(featureKey, cached);
 		}
 		return cached.orElse(null);
 	}
 
-	private static ResourceKey<Feature> treeFeatureKeyForType(String treeType, ServerLevel world) {
+	private static ResourceKey<ConfiguredFeature<?, ?>> treeFeatureKeyForType(String treeType, ServerLevel world) {
 		if (TREE_TYPE_BIRCH.equals(treeType)) {
 			return TreeFeatures.BIRCH;
 		}
@@ -1078,11 +1078,7 @@ public final class EcosystemNaturalGrowthManager {
 			return TreeFeatures.CHERRY;
 		}
 		if (TREE_TYPE_POPLAR.equals(treeType)) {
-			return switch (world.getRandom().nextInt(3)) {
-				case 0 -> TreeFeatures.RED_POPLAR;
-				case 1 -> TreeFeatures.ORANGE_POPLAR;
-				default -> TreeFeatures.YELLOW_POPLAR;
-			};
+			return TreeFeatures.BIRCH;
 		}
 		if (TREE_TYPE_SPRUCE.equals(treeType)) {
 			return TreeFeatures.SPRUCE;
@@ -1228,8 +1224,8 @@ public final class EcosystemNaturalGrowthManager {
 		long currentAbsoluteDayTime = event.currentAbsoluteDayTime() == Long.MIN_VALUE
 			? EcosystemAPIManager.resolveCachedAbsoluteDayTime(world)
 			: event.currentAbsoluteDayTime();
-		int chunkX = event.chunk().getPos().x();
-		int chunkZ = event.chunk().getPos().z();
+		int chunkX = event.chunk().getPos().x;
+		int chunkZ = event.chunk().getPos().z;
 		EcosystemAPIManager.ChunkRefKey chunkKey = new EcosystemAPIManager.ChunkRefKey(
 			EcosystemAPIManager.levelId(world), chunkX, chunkZ
 		);
@@ -1670,7 +1666,7 @@ public final class EcosystemNaturalGrowthManager {
 			return biomeHolder.is(Biomes.CHERRY_GROVE);
 		}
 		if (NaturalGrowthConfigManager.FIELD_RED_SHRUB.equals(foliageType)) {
-			return biomeHolder.is(Biomes.DAPPLED_FOREST);
+			return biomeHolder.is(Biomes.DARK_FOREST);
 		}
 		return biomeHolder.is(Biomes.MEADOW)
 			|| biomeHolder.is(Biomes.BIRCH_FOREST)
@@ -2057,7 +2053,7 @@ public final class EcosystemNaturalGrowthManager {
 		if (biomeHolder == null) {
 			return false;
 		}
-		return biomeHolder.is(Biomes.DAPPLED_FOREST);
+		return biomeHolder.is(Biomes.DARK_FOREST);
 	}
 
 	private static boolean isBirchBiome(Holder<net.minecraft.world.level.biome.Biome> biomeHolder) {
