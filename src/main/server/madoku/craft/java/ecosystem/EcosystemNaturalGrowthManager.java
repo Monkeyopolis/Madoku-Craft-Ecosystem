@@ -56,6 +56,7 @@ public final class EcosystemNaturalGrowthManager {
 	private static final String TREE_TYPE_DARK_OAK = "dark_oak";
 	private static final String TREE_TYPE_PALE_OAK = "pale_oak";
 	private static final String TREE_TYPE_CHERRY = "cherry";
+	private static final String TREE_TYPE_POPLAR = "poplar";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EcosystemNaturalGrowthManager.class);
 	private static final String CONFIG_FOLDER_NAME = "madoku-craft-ecosystem";
@@ -70,6 +71,7 @@ public final class EcosystemNaturalGrowthManager {
 	private static final String BLOCK_ID_DEAD_BUSH = "minecraft:dead_bush";
 	private static final String BLOCK_ID_SHORT_DRY_GRASS = "minecraft:short_dry_grass";
 	private static final String BLOCK_ID_TALL_DRY_GRASS = "minecraft:tall_dry_grass";
+	private static final String BLOCK_ID_RED_SHRUB = "minecraft:red_shrub";
 	private static final TagKey<Biome> BADLANDS_BIOME_TAG = TagKey.create(
 		Registries.BIOME,
 		Identifier.fromNamespaceAndPath("minecraft", "is_badlands")
@@ -643,7 +645,7 @@ public final class EcosystemNaturalGrowthManager {
 			setBlockAndUpdate(world, treePos, Blocks.AIR.defaultBlockState());
 		}
 
-		ResourceKey<Feature> featureKey = treeFeatureKeyForType(treeType);
+		ResourceKey<Feature> featureKey = treeFeatureKeyForType(treeType, world);
 		if (featureKey == null) {
 			if (replacedState.is(Blocks.SNOW) && world.getBlockState(treePos).isAir()) {
 				setBlockAndUpdate(world, treePos, replacedState);
@@ -1053,7 +1055,7 @@ public final class EcosystemNaturalGrowthManager {
 		return cached.orElse(null);
 	}
 
-	private static ResourceKey<Feature> treeFeatureKeyForType(String treeType) {
+	private static ResourceKey<Feature> treeFeatureKeyForType(String treeType, ServerLevel world) {
 		if (TREE_TYPE_BIRCH.equals(treeType)) {
 			return TreeFeatures.BIRCH;
 		}
@@ -1074,6 +1076,13 @@ public final class EcosystemNaturalGrowthManager {
 		}
 		if (TREE_TYPE_CHERRY.equals(treeType)) {
 			return TreeFeatures.CHERRY;
+		}
+		if (TREE_TYPE_POPLAR.equals(treeType)) {
+			return switch (world.getRandom().nextInt(3)) {
+				case 0 -> TreeFeatures.RED_POPLAR;
+				case 1 -> TreeFeatures.ORANGE_POPLAR;
+				default -> TreeFeatures.YELLOW_POPLAR;
+			};
 		}
 		if (TREE_TYPE_SPRUCE.equals(treeType)) {
 			return TreeFeatures.SPRUCE;
@@ -1122,14 +1131,16 @@ public final class EcosystemNaturalGrowthManager {
 			&& groundState.getBlock() == Blocks.GRASS_BLOCK;
 		boolean checkWildflowers = shouldCheckFoliageSurface(groundState, aboveState, NaturalGrowthConfigManager.FIELD_WILDFLOWERS);
 		boolean checkPinkPetals = shouldCheckFoliageSurface(groundState, aboveState, NaturalGrowthConfigManager.FIELD_PINK_PETALS);
-		boolean needsBiome = treeGround || cactusGround || desertFoliageGround || checkWildflowers || checkPinkPetals;
+		boolean checkRedShrub = shouldCheckFoliageSurface(groundState, aboveState, NaturalGrowthConfigManager.FIELD_RED_SHRUB);
+		boolean needsBiome = treeGround || cactusGround || desertFoliageGround || checkWildflowers || checkPinkPetals || checkRedShrub;
 		boolean needsSubmerged = (EcosystemAPIManager.isBlockGrowthEnabled() && groundState.getBlock() == Blocks.DIRT)
 			|| treeGround
 			|| cactusGround
 			|| desertFoliageGround
 			|| grassGround
 			|| checkWildflowers
-			|| checkPinkPetals;
+			|| checkPinkPetals
+			|| checkRedShrub;
 		Holder<net.minecraft.world.level.biome.Biome> sampledBiome = needsBiome ? world.getBiome(groundPos) : null;
 		Boolean sampledSubmerged = needsSubmerged
 			? Boolean.valueOf(EcosystemNaturalErosionManager.isSubmerged(world, groundPos))
@@ -1139,7 +1150,8 @@ public final class EcosystemNaturalGrowthManager {
 		boolean hasPotentialCandidate = (treeGround && aboveMaySupportGrowth)
 			|| ((cactusGround || desertFoliageGround || grassGround) && aboveMaySupportAirGrowth)
 			|| checkWildflowers
-			|| checkPinkPetals;
+			|| checkPinkPetals
+			|| checkRedShrub;
 		String seasonId = hasPotentialCandidate
 			? EcosystemConfigManager.normalize(SeasonAPIManager.getCurrentSeasonId(world))
 			: null;
@@ -1164,6 +1176,9 @@ public final class EcosystemNaturalGrowthManager {
 		}
 		if (checkPinkPetals) {
 			pickFoliageCandidateAtSurface(world, chunkX, chunkZ, chunkKey, groundPos, groundState, aboveState, NaturalGrowthConfigManager.FIELD_PINK_PETALS, sampledBiome, sampledSubmerged, seasonId);
+		}
+		if (checkRedShrub) {
+			pickFoliageCandidateAtSurface(world, chunkX, chunkZ, chunkKey, groundPos, groundState, aboveState, NaturalGrowthConfigManager.FIELD_RED_SHRUB, sampledBiome, sampledSubmerged, seasonId);
 		}
 
 	}
@@ -1563,6 +1578,9 @@ public final class EcosystemNaturalGrowthManager {
 		if (isCherryBiome(biomeHolder) && EcosystemAPIManager.naturalGrowthSettings.treeGrowth().isEnabled(TREE_TYPE_CHERRY)) {
 			treeTypes.add(TREE_TYPE_CHERRY);
 		}
+		if (isPoplarBiome(biomeHolder) && EcosystemAPIManager.naturalGrowthSettings.treeGrowth().isEnabled(TREE_TYPE_POPLAR)) {
+			treeTypes.add(TREE_TYPE_POPLAR);
+		}
 		if (isOakBiome(biomeHolder) && EcosystemAPIManager.naturalGrowthSettings.treeGrowth().isEnabled(TREE_TYPE_OAK)) {
 			treeTypes.add(TREE_TYPE_OAK);
 		}
@@ -1625,6 +1643,9 @@ public final class EcosystemNaturalGrowthManager {
 		if (NaturalGrowthConfigManager.FIELD_WILDFLOWERS.equals(foliageType)) {
 			return EcosystemConfigManager.resolveBlock("minecraft:wildflowers");
 		}
+		if (NaturalGrowthConfigManager.FIELD_RED_SHRUB.equals(foliageType)) {
+			return EcosystemConfigManager.resolveBlock(BLOCK_ID_RED_SHRUB);
+		}
 		return null;
 	}
 
@@ -1647,6 +1668,9 @@ public final class EcosystemNaturalGrowthManager {
 		}
 		if (NaturalGrowthConfigManager.FIELD_PINK_PETALS.equals(foliageType)) {
 			return biomeHolder.is(Biomes.CHERRY_GROVE);
+		}
+		if (NaturalGrowthConfigManager.FIELD_RED_SHRUB.equals(foliageType)) {
+			return biomeHolder.is(Biomes.DAPPLED_FOREST);
 		}
 		return biomeHolder.is(Biomes.MEADOW)
 			|| biomeHolder.is(Biomes.BIRCH_FOREST)
@@ -1705,6 +1729,9 @@ public final class EcosystemNaturalGrowthManager {
 		}
 		if (TREE_TYPE_CHERRY.equals(treeType)) {
 			return isCherryBiome(biomeHolder);
+		}
+		if (TREE_TYPE_POPLAR.equals(treeType)) {
+			return isPoplarBiome(biomeHolder);
 		}
 		if (TREE_TYPE_OAK.equals(treeType)) {
 			return isOakBiome(biomeHolder);
@@ -2024,6 +2051,13 @@ public final class EcosystemNaturalGrowthManager {
 			return false;
 		}
 		return biomeHolder.is(Biomes.CHERRY_GROVE);
+	}
+
+	private static boolean isPoplarBiome(Holder<net.minecraft.world.level.biome.Biome> biomeHolder) {
+		if (biomeHolder == null) {
+			return false;
+		}
+		return biomeHolder.is(Biomes.DAPPLED_FOREST);
 	}
 
 	private static boolean isBirchBiome(Holder<net.minecraft.world.level.biome.Biome> biomeHolder) {

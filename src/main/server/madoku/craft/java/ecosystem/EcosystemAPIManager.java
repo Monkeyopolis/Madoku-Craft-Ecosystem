@@ -115,6 +115,7 @@ final class EcosystemAPIManager {
 	private static final String TREE_TYPE_DARK_OAK = "dark_oak";
 	private static final String TREE_TYPE_PALE_OAK = "pale_oak";
 	private static final String TREE_TYPE_CHERRY = "cherry";
+	private static final String TREE_TYPE_POPLAR = "poplar";
 	private static volatile long lastAutosaveBucket = Long.MIN_VALUE;
 	static volatile boolean dirty = false;
 	private static volatile boolean loadingPersistedData = false;
@@ -1804,6 +1805,8 @@ final class EcosystemAPIManager {
 				this.treeType = TREE_TYPE_PALE_OAK;
 			} else if (TREE_TYPE_CHERRY.equals(treeType)) {
 				this.treeType = TREE_TYPE_CHERRY;
+			} else if (TREE_TYPE_POPLAR.equals(treeType)) {
+				this.treeType = TREE_TYPE_POPLAR;
 			} else {
 				this.treeType = TREE_TYPE_OAK;
 			}

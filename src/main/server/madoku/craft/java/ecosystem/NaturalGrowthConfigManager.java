@@ -32,6 +32,7 @@ public final class NaturalGrowthConfigManager {
 	public static final String FIELD_DEAD_BUSH = "deadbush";
 	public static final String FIELD_WILDFLOWERS = "wildflowers";
 	public static final String FIELD_PINK_PETALS = "pink-petals";
+	public static final String FIELD_RED_SHRUB = "red-shrub";
 	public static final String FIELD_OAK_TREE = "oak-tree";
 	public static final String FIELD_BIRCH_TREE = "birch-tree";
 	public static final String FIELD_SPRUCE_TREE = "spruce-tree";
@@ -41,6 +42,7 @@ public final class NaturalGrowthConfigManager {
 	public static final String FIELD_PALE_OAK_TREE = "pale-oak-tree";
 	public static final String FIELD_MANGROVE_TREE = "mangrove-tree";
 	public static final String FIELD_CHERRY_TREE = "cherry-tree";
+	public static final String FIELD_POPLAR_TREE = "poplar-tree";
 
 	private static final List<String> DEFAULT_DIRT_TARGET_BLOCKS = List.of("minecraft:grass_block");
 	private static final List<String> DEFAULT_WILDFLOWER_BIOMES = List.of(
@@ -50,6 +52,7 @@ public final class NaturalGrowthConfigManager {
 		"minecraft:meadow"
 	);
 	private static final List<String> DEFAULT_PINK_PETAL_BIOMES = List.of("minecraft:cherry_grove", "minecraft:meadow");
+	private static final List<String> DEFAULT_RED_SHRUB_BIOMES = List.of("minecraft:dappled_forest");
 
 	private NaturalGrowthConfigManager() {
 	}
@@ -81,7 +84,8 @@ public final class NaturalGrowthConfigManager {
 			new VegetationGrowthSettings(
 				true,
 				new SpeciesGrowthSettings(true, DEFAULT_WILDFLOWER_BIOMES, new EcosystemConfigManager.DayRange(3, 5), new EcosystemConfigManager.SeasonGrowthMultiplier(2.0d, 0.0d, 2.0d, 0.0d)),
-				new SpeciesGrowthSettings(true, DEFAULT_PINK_PETAL_BIOMES, new EcosystemConfigManager.DayRange(3, 5), new EcosystemConfigManager.SeasonGrowthMultiplier(2.0d, 0.0d, 2.0d, 0.0d))
+				new SpeciesGrowthSettings(true, DEFAULT_PINK_PETAL_BIOMES, new EcosystemConfigManager.DayRange(3, 5), new EcosystemConfigManager.SeasonGrowthMultiplier(2.0d, 0.0d, 2.0d, 0.0d)),
+				new SpeciesGrowthSettings(true, DEFAULT_RED_SHRUB_BIOMES, new EcosystemConfigManager.DayRange(3, 5), new EcosystemConfigManager.SeasonGrowthMultiplier(1.5d, 0.5d, 1.5d, 0.5d))
 			),
 			new CactusGrowthSettings(
 				true,
@@ -98,7 +102,8 @@ public final class NaturalGrowthConfigManager {
 				new SpeciesGrowthSettings(true, List.of("minecraft:dark_forest"), new EcosystemConfigManager.DayRange(21, 28), new EcosystemConfigManager.SeasonGrowthMultiplier(0.5d, 1.5d, 0.5d, 1.5d)),
 				new SpeciesGrowthSettings(true, List.of("minecraft:pale_garden"), new EcosystemConfigManager.DayRange(21, 28), new EcosystemConfigManager.SeasonGrowthMultiplier(1.5d, 0.5d, 1.5d, 0.5d)),
 				new SpeciesGrowthSettings(true, List.of("minecraft:swamp"), new EcosystemConfigManager.DayRange(14, 21), new EcosystemConfigManager.SeasonGrowthMultiplier(1.25d, 1.25d, 1.25d, 0.25d)),
-				new SpeciesGrowthSettings(true, List.of("minecraft:cherry_grove", "minecraft:grove"), new EcosystemConfigManager.DayRange(14, 21), new EcosystemConfigManager.SeasonGrowthMultiplier(2.0d, 0.0d, 2.0d, 0.0d))
+				new SpeciesGrowthSettings(true, List.of("minecraft:cherry_grove", "minecraft:grove"), new EcosystemConfigManager.DayRange(14, 21), new EcosystemConfigManager.SeasonGrowthMultiplier(2.0d, 0.0d, 2.0d, 0.0d)),
+				new SpeciesGrowthSettings(true, List.of("minecraft:dappled_forest"), new EcosystemConfigManager.DayRange(14, 21), new EcosystemConfigManager.SeasonGrowthMultiplier(1.5d, 0.5d, 1.5d, 0.5d))
 			)
 		);
 	}
@@ -110,6 +115,9 @@ public final class NaturalGrowthConfigManager {
 		}
 		if (FIELD_WILDFLOWERS.equals(normalized)) {
 			return FIELD_WILDFLOWERS;
+		}
+		if (FIELD_RED_SHRUB.equals(normalized)) {
+			return FIELD_RED_SHRUB;
 		}
 		return "";
 	}
@@ -151,7 +159,8 @@ public final class NaturalGrowthConfigManager {
 			new VegetationGrowthSettings(
 				EcosystemConfigManager.readBoolean(vegetationRoot, FIELD_ENABLED, fallback.vegetationGrowth().enabled()),
 				readSpeciesGrowth(vegetationRoot, FIELD_WILDFLOWERS, fallback.vegetationGrowth().wildflowers()),
-				readSpeciesGrowth(vegetationRoot, FIELD_PINK_PETALS, fallback.vegetationGrowth().pinkPetals())
+				readSpeciesGrowth(vegetationRoot, FIELD_PINK_PETALS, fallback.vegetationGrowth().pinkPetals()),
+				readSpeciesGrowth(vegetationRoot, FIELD_RED_SHRUB, fallback.vegetationGrowth().redShrub())
 			),
 			new CactusGrowthSettings(
 				EcosystemConfigManager.readBoolean(cactusRoot, FIELD_ENABLED, fallback.cactusGrowth().enabled()),
@@ -168,7 +177,8 @@ public final class NaturalGrowthConfigManager {
 				readSpeciesGrowth(treeRoot, FIELD_DARK_OAK_TREE, fallback.treeGrowth().darkOakTree()),
 				readSpeciesGrowth(treeRoot, FIELD_PALE_OAK_TREE, fallback.treeGrowth().paleOakTree()),
 				readSpeciesGrowth(treeRoot, FIELD_MANGROVE_TREE, fallback.treeGrowth().mangroveTree()),
-				readSpeciesGrowth(treeRoot, FIELD_CHERRY_TREE, fallback.treeGrowth().cherryTree())
+				readSpeciesGrowth(treeRoot, FIELD_CHERRY_TREE, fallback.treeGrowth().cherryTree()),
+				readSpeciesGrowth(treeRoot, FIELD_POPLAR_TREE, fallback.treeGrowth().poplarTree())
 			)
 		);
 	}
@@ -186,6 +196,7 @@ public final class NaturalGrowthConfigManager {
 				vegetation.put(FIELD_ENABLED, value.vegetationGrowth().enabled());
 				vegetation.object(FIELD_WILDFLOWERS, wildflowers -> writeSpeciesLike(wildflowers, value.vegetationGrowth().wildflowers()));
 				vegetation.object(FIELD_PINK_PETALS, pinkPetals -> writeSpeciesLike(pinkPetals, value.vegetationGrowth().pinkPetals()));
+				vegetation.object(FIELD_RED_SHRUB, redShrub -> writeSpeciesLike(redShrub, value.vegetationGrowth().redShrub()));
 			})
 			.object(FIELD_CACTUS_GROWTH, cactus -> {
 				cactus.put(FIELD_ENABLED, value.cactusGrowth().enabled());
@@ -205,6 +216,7 @@ public final class NaturalGrowthConfigManager {
 				tree.object(FIELD_PALE_OAK_TREE, entry -> writeSpeciesLike(entry, value.treeGrowth().paleOakTree()));
 				tree.object(FIELD_MANGROVE_TREE, entry -> writeSpeciesLike(entry, value.treeGrowth().mangroveTree()));
 				tree.object(FIELD_CHERRY_TREE, entry -> writeSpeciesLike(entry, value.treeGrowth().cherryTree()));
+				tree.object(FIELD_POPLAR_TREE, entry -> writeSpeciesLike(entry, value.treeGrowth().poplarTree()));
 			})
 			.build();
 	}
@@ -427,11 +439,13 @@ public final class NaturalGrowthConfigManager {
 	public record VegetationGrowthSettings(
 		boolean enabled,
 		SpeciesGrowthSettings wildflowers,
-		SpeciesGrowthSettings pinkPetals
+		SpeciesGrowthSettings pinkPetals,
+		SpeciesGrowthSettings redShrub
 	) {
 		public VegetationGrowthSettings {
 			wildflowers = wildflowers == null ? defaults().vegetationGrowth().wildflowers() : wildflowers;
 			pinkPetals = pinkPetals == null ? defaults().vegetationGrowth().pinkPetals() : pinkPetals;
+			redShrub = redShrub == null ? defaults().vegetationGrowth().redShrub() : redShrub;
 		}
 
 		public boolean isEnabled() {
@@ -445,6 +459,7 @@ public final class NaturalGrowthConfigManager {
 			return switch (EcosystemConfigManager.normalize(foliageType)) {
 				case FIELD_WILDFLOWERS -> wildflowers != null && wildflowers.isEnabled();
 				case FIELD_PINK_PETALS -> pinkPetals != null && pinkPetals.isEnabled();
+				case FIELD_RED_SHRUB -> redShrub != null && redShrub.isEnabled();
 				default -> false;
 			};
 		}
@@ -457,6 +472,7 @@ public final class NaturalGrowthConfigManager {
 			return switch (normalized) {
 				case FIELD_WILDFLOWERS -> wildflowers == null ? null : wildflowers.growthForSeason(seasonId);
 				case FIELD_PINK_PETALS -> pinkPetals == null ? null : pinkPetals.growthForSeason(seasonId);
+				case FIELD_RED_SHRUB -> redShrub == null ? null : redShrub.growthForSeason(seasonId);
 				default -> null;
 			};
 		}
@@ -491,7 +507,8 @@ public final class NaturalGrowthConfigManager {
 		SpeciesGrowthSettings darkOakTree,
 		SpeciesGrowthSettings paleOakTree,
 		SpeciesGrowthSettings mangroveTree,
-		SpeciesGrowthSettings cherryTree
+		SpeciesGrowthSettings cherryTree,
+		SpeciesGrowthSettings poplarTree
 	) {
 		public TreeGrowthSettings {
 			oakTree = oakTree == null ? defaults().treeGrowth().oakTree() : oakTree;
@@ -503,6 +520,7 @@ public final class NaturalGrowthConfigManager {
 			paleOakTree = paleOakTree == null ? defaults().treeGrowth().paleOakTree() : paleOakTree;
 			mangroveTree = mangroveTree == null ? defaults().treeGrowth().mangroveTree() : mangroveTree;
 			cherryTree = cherryTree == null ? defaults().treeGrowth().cherryTree() : cherryTree;
+			poplarTree = poplarTree == null ? defaults().treeGrowth().poplarTree() : poplarTree;
 		}
 
 		public boolean isEnabled() {
@@ -523,6 +541,7 @@ public final class NaturalGrowthConfigManager {
 				case FIELD_PALE_OAK_TREE, "pale_oak" -> paleOakTree != null && paleOakTree.isEnabled();
 				case FIELD_MANGROVE_TREE, "mangrove" -> mangroveTree != null && mangroveTree.isEnabled();
 				case FIELD_CHERRY_TREE, "cherry" -> cherryTree != null && cherryTree.isEnabled();
+				case FIELD_POPLAR_TREE, "poplar" -> poplarTree != null && poplarTree.isEnabled();
 				default -> false;
 			};
 		}
@@ -541,6 +560,7 @@ public final class NaturalGrowthConfigManager {
 				case FIELD_PALE_OAK_TREE, "pale_oak" -> paleOakTree == null ? null : paleOakTree.growthForSeason(seasonId);
 				case FIELD_MANGROVE_TREE, "mangrove" -> mangroveTree == null ? null : mangroveTree.growthForSeason(seasonId);
 				case FIELD_CHERRY_TREE, "cherry" -> cherryTree == null ? null : cherryTree.growthForSeason(seasonId);
+				case FIELD_POPLAR_TREE, "poplar" -> poplarTree == null ? null : poplarTree.growthForSeason(seasonId);
 				default -> null;
 			};
 		}
