@@ -245,7 +245,6 @@ public final class EcosystemNaturalDecayManager {
 				return false;
 			}
 			try (
-				@SuppressWarnings("unused")
 				EcosystemBlockChangeAPIManager.IndirectShapeUpdateScope ignored = EcosystemBlockChangeAPIManager.beginIndirectShapeUpdateOverride()
 			) {
 				world.setBlockAndUpdate(targetPos, placed);
@@ -267,7 +266,6 @@ public final class EcosystemNaturalDecayManager {
 			return false;
 		}
 		try (
-			@SuppressWarnings("unused")
 			EcosystemBlockChangeAPIManager.IndirectShapeUpdateScope ignored = EcosystemBlockChangeAPIManager.beginIndirectShapeUpdateOverride()
 		) {
 			world.setBlockAndUpdate(targetPos, updated);

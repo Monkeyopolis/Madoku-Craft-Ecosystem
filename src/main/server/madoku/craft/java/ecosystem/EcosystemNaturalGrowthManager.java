@@ -663,7 +663,6 @@ public final class EcosystemNaturalGrowthManager {
 
 		boolean placed;
 		try (
-			@SuppressWarnings("unused")
 			EcosystemBlockChangeAPIManager.IndirectShapeUpdateScope ignored = EcosystemBlockChangeAPIManager.beginIndirectShapeUpdateOverride()
 		) {
 			placed = featureHolder.value().place(world, world.getChunkSource().getGenerator(), world.getRandom(), treePos);
@@ -688,7 +687,6 @@ public final class EcosystemNaturalGrowthManager {
 		}
 
 		try (
-			@SuppressWarnings("unused")
 			EcosystemBlockChangeAPIManager.IndirectShapeUpdateScope ignored = EcosystemBlockChangeAPIManager.beginIndirectShapeUpdateOverride()
 		) {
 			return tryPlaceWeightedFoliageTarget(world, growPos, buildGrassFoliagePlacements());
@@ -746,7 +744,6 @@ public final class EcosystemNaturalGrowthManager {
 		}
 		boolean placed;
 		try (
-			@SuppressWarnings("unused")
 			EcosystemBlockChangeAPIManager.IndirectShapeUpdateScope ignored = EcosystemBlockChangeAPIManager.beginIndirectShapeUpdateOverride()
 		) {
 			placed = placeSummerDesertTarget(world, growPos);
@@ -776,7 +773,6 @@ public final class EcosystemNaturalGrowthManager {
 			return false;
 		}
 		try (
-			@SuppressWarnings("unused")
 			EcosystemBlockChangeAPIManager.IndirectShapeUpdateScope ignored = EcosystemBlockChangeAPIManager.beginIndirectShapeUpdateOverride()
 		) {
 			setBlockAndUpdate(world, growPos, next);
