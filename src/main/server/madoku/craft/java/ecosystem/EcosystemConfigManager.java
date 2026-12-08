@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import madoku.craft.java.core.json.JSONFormatAPIManager;
 import madoku.craft.java.core.json.JSONAPIManager;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -189,8 +189,8 @@ public final class EcosystemConfigManager {
 			return null;
 		}
 		return RESOLVED_BLOCKS.computeIfAbsent(normalized, key -> {
-			Identifier id = Identifier.tryParse(key);
-			return id == null ? null : BuiltInRegistries.BLOCK.getValue(id);
+			ResourceLocation id = ResourceLocation.tryParse(key);
+			return id == null ? null : BuiltInRegistries.BLOCK.get(id);
 		});
 	}
 
@@ -198,7 +198,7 @@ public final class EcosystemConfigManager {
 		if (block == null) {
 			return "";
 		}
-		Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+		ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
 		return id == null ? "" : id.toString();
 	}
 

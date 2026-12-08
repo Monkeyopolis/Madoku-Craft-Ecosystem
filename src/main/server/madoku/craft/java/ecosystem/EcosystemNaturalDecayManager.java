@@ -692,7 +692,7 @@ public final class EcosystemNaturalDecayManager {
 		);
 		Map<Long, EcosystemAPIManager.TreeDecayCandidateState> existingCandidates = treeDecayCandidatesByChunk.get(chunkKey);
 		int topY = Math.min(
-			world.getMaxY() - 1,
+			world.getMaxBuildHeight() - 1,
 			chunk.getHeight(
 				net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
 				x & 15,
@@ -706,11 +706,11 @@ public final class EcosystemNaturalDecayManager {
 		LevelChunkSection[] sections = chunk.getSections();
 		int firstSectionIndex = Math.max(
 			0,
-			(surfaceGroundPosition.getY() + 1 - world.getMinY()) >> 4
+			(surfaceGroundPosition.getY() + 1 - world.getMinBuildHeight()) >> 4
 		);
 		int lastSectionIndex = Math.min(
 			sections.length - 1,
-			(topY - world.getMinY()) >> 4
+			(topY - world.getMinBuildHeight()) >> 4
 		);
 		for (int sectionIndex = firstSectionIndex; sectionIndex <= lastSectionIndex; sectionIndex++) {
 			LevelChunkSection section = sections[sectionIndex];
@@ -718,7 +718,7 @@ public final class EcosystemNaturalDecayManager {
 				continue;
 			}
 
-			int sectionMinY = world.getMinY() + sectionIndex * 16;
+			int sectionMinY = world.getMinBuildHeight() + sectionIndex * 16;
 			int firstY = Math.max(surfaceGroundPosition.getY() + 1, sectionMinY);
 			int lastY = Math.min(topY, sectionMinY + 15);
 			for (int y = firstY; y <= lastY; y++) {
@@ -875,7 +875,7 @@ public final class EcosystemNaturalDecayManager {
 			return null;
 		}
 		BlockState singleLitter = EcosystemAPIManager.setLeafLitterAmount(leafLitter.defaultBlockState(), 1);
-		int minY = Math.max(world.getMinY() + 1, leafPos.getY() - EcosystemAPIManager.TREE_DECAY_MAX_DROP_DISTANCE);
+		int minY = Math.max(world.getMinBuildHeight() + 1, leafPos.getY() - EcosystemAPIManager.TREE_DECAY_MAX_DROP_DISTANCE);
 
 		for (int y = leafPos.getY() - 1; y >= minY; y--) {
 			BlockPos pos = new BlockPos(leafPos.getX(), y, leafPos.getZ());

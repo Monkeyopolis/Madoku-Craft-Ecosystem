@@ -64,7 +64,7 @@ public abstract class LevelEcosystemBlockChangeMixin {
 		BlockState newState,
 		int flags
 	) {
-		BlockState previousState = chunk.setBlockState(position, newState, flags);
+		BlockState previousState = chunk.setBlockState(position, newState, flags != 0);
 		if (previousState != null
 			&& !previousState.equals(newState)
 			&& (Object) this instanceof net.minecraft.server.level.ServerLevel level) {

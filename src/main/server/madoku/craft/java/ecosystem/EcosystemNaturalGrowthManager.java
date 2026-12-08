@@ -14,7 +14,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -74,11 +74,11 @@ public final class EcosystemNaturalGrowthManager {
 	private static final String BLOCK_ID_RED_SHRUB = "minecraft:red_shrub";
 	private static final TagKey<Biome> BADLANDS_BIOME_TAG = TagKey.create(
 		Registries.BIOME,
-		Identifier.fromNamespaceAndPath("minecraft", "is_badlands")
+		ResourceLocation.fromNamespaceAndPath("minecraft", "is_badlands")
 	);
 	private static final TagKey<Biome> DESERT_BIOME_TAG = TagKey.create(
 		Registries.BIOME,
-		Identifier.fromNamespaceAndPath("minecraft", "is_desert")
+		ResourceLocation.fromNamespaceAndPath("minecraft", "is_desert")
 	);
 
 	private static volatile NaturalGrowthConfigManager.Settings settings = NaturalGrowthConfigManager.defaults();
@@ -1068,7 +1068,7 @@ public final class EcosystemNaturalGrowthManager {
 			return TreeFeatures.DARK_OAK;
 		}
 		if (TREE_TYPE_PALE_OAK.equals(treeType)) {
-			return TreeFeatures.PALE_OAK;
+			return TreeFeatures.OAK;
 		}
 		if (TREE_TYPE_CHERRY.equals(treeType)) {
 			return TreeFeatures.CHERRY;
@@ -2035,7 +2035,7 @@ public final class EcosystemNaturalGrowthManager {
 		if (biomeHolder == null) {
 			return false;
 		}
-		return biomeHolder.is(Biomes.PALE_GARDEN);
+		return biomeHolder.is(Biomes.DARK_FOREST);
 	}
 
 	private static boolean isCherryBiome(Holder<net.minecraft.world.level.biome.Biome> biomeHolder) {

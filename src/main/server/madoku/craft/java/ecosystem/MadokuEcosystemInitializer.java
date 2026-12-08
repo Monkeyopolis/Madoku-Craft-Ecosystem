@@ -8,7 +8,7 @@ import net.minecraft.server.MinecraftServer;
 
 /** Fabric entrypoint for the standalone Ecosystem jar. */
 public final class MadokuEcosystemInitializer implements ModInitializer, MadokuStandaloneModule {
-	@Override public net.minecraft.resources.Identifier id() { return MadokuModuleIds.ECOSYSTEM; }
+	@Override public net.minecraft.resources.ResourceLocation id() { return MadokuModuleIds.ECOSYSTEM; }
 	@Override public void onInitialize() { MadokuStandaloneRuntime.initialize(this); }
 	@Override public void initialize() { MadokuEcosystemManager.initialize(); }
 	@Override public void reset() { MadokuEcosystemManager.reset(); }

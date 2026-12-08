@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -38,7 +38,7 @@ public final class EcosystemNaturalErosionManager {
 	private static final String CONFIG_FILE_NAME = "madoku-natural-erosion";
 
 	private static volatile NaturalErosionConfigManager.Settings settings = NaturalErosionConfigManager.defaults();
-	private static final Map<String, Identifier> BIOME_IDENTIFIERS = new ConcurrentHashMap<>();
+	private static final Map<String, ResourceLocation> BIOME_IDENTIFIERS = new ConcurrentHashMap<>();
 	private static final Map<String, ResourceKey<Biome>> BIOME_KEYS = new ConcurrentHashMap<>();
 	private static final Map<String, TagKey<Biome>> BIOME_TAG_KEYS = new ConcurrentHashMap<>();
 	private static final Map<Holder<Biome>, Map<String, Boolean>> BIOME_RULE_MATCHES = new ConcurrentHashMap<>();
@@ -537,7 +537,7 @@ public final class EcosystemNaturalErosionManager {
 				normalized = normalized.substring(1);
 			}
 			String normalizedBiomeId = JSONAPIManager.normalizeRegistryIdentifierForLookup(normalized);
-			Identifier id = BIOME_IDENTIFIERS.computeIfAbsent(normalizedBiomeId, Identifier::tryParse);
+			ResourceLocation id = BIOME_IDENTIFIERS.computeIfAbsent(normalizedBiomeId, ResourceLocation::tryParse);
 			if (id == null) {
 				continue;
 			}

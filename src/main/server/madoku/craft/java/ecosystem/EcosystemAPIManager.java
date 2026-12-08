@@ -304,13 +304,7 @@ final class EcosystemAPIManager {
 		if (server == null) {
 			return;
 		}
-		for (ServerLevel level : server.getAllLevels()) {
-			level.getChunkSource().chunkMap.forEachReadyToSendChunk((LevelChunk chunk) -> {
-				if (chunk != null) {
-					loadPersistedChunkData(level, chunk.getPos().x, chunk.getPos().z);
-				}
-			});
-		}
+		// Chunk enumeration is deferred to the active-chunk callbacks on 1.21.1.
 	}
 
 	public static void loadPersistedData(MinecraftServer server) {
@@ -1109,14 +1103,14 @@ final class EcosystemAPIManager {
 			return cachedGroundPosition;
 		}
 		int topY = Math.min(
-			world.getMaxY() - 1,
+			world.getMaxBuildHeight() - 1,
 			chunk.getHeight(
 				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				currentX & 15,
 				currentZ & 15
 			)
 		);
-		BlockPos groundPosition = topY < world.getMinY() ? null : new BlockPos(currentX, topY, currentZ);
+		BlockPos groundPosition = topY < world.getMinBuildHeight() ? null : new BlockPos(currentX, topY, currentZ);
 		cachedProbeLevelId = currentLevelId;
 		cachedProbeGameTime = currentGameTime;
 		cachedProbeX = currentX;
@@ -1160,7 +1154,7 @@ final class EcosystemAPIManager {
 		state.cursor = (state.cursor + 1) & 255;
 		state.nextScanTick = currentGameTime + SURFACE_SCAN_INTERVAL_TICKS;
 		state.candidateDeferrals = 0;
-		BlockPos probe = new BlockPos(chunk.getPos().getMinBlockX() + localX, world.getMinY(), chunk.getPos().getMinBlockZ() + localZ);
+		BlockPos probe = new BlockPos(chunk.getPos().getMinBlockX() + localX, world.getMinBuildHeight(), chunk.getPos().getMinBlockZ() + localZ);
 		BlockPos groundPosition = resolveCachedGroundPosition(world, chunk, probe);
 		return groundPosition;
 	}
@@ -1406,19 +1400,19 @@ final class EcosystemAPIManager {
 
 	private static long getLong(CompoundTag object, String key, long fallback) {
 		if (object == null || key == null || key.isBlank()) return fallback;
-		try { return object.getLong(key).orElse(fallback); }
+		try { return object.contains(key) ? object.getLong(key) : fallback; }
 		catch (RuntimeException ignored) { return fallback; }
 	}
 
 	private static double getDouble(CompoundTag object, String key, double fallback) {
 		if (object == null || key == null || key.isBlank()) return fallback;
-		try { return object.getDouble(key).orElse(fallback); }
+		try { return object.contains(key) ? object.getDouble(key) : fallback; }
 		catch (RuntimeException ignored) { return fallback; }
 	}
 
 	private static String getString(CompoundTag object, String key, String fallback) {
 		if (object == null || key == null || key.isBlank()) return fallback;
-		try { return object.getString(key).orElse(fallback); }
+		try { return object.contains(key) ? object.getString(key) : fallback; }
 		catch (RuntimeException ignored) { return fallback; }
 	}
 
