@@ -12,9 +12,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -199,15 +199,15 @@ public final class EcosystemNaturalErosionManager {
 				continue;
 			}
 			if (isWaterErosionEnabled()
-				&& fluidState.is(FluidTags.WATER)
-				&& isSurfaceFluidSource(world, chunk, sourcePosition, FluidTags.WATER)) {
+				&& fluidState.getType() == Fluids.WATER
+				&& isSurfaceFluidSource(world, chunk, sourcePosition)) {
 				if (waterSourcePosition == null) {
 					waterSourcePosition = sourcePosition;
 				}
 			}
 			if (isLavaErosionEnabled()
-				&& fluidState.is(FluidTags.LAVA)
-				&& isSurfaceFluidSource(world, chunk, sourcePosition, FluidTags.LAVA)) {
+				&& fluidState.getType() == Fluids.LAVA
+				&& isSurfaceFluidSource(world, chunk, sourcePosition)) {
 				if (lavaSourcePosition == null) {
 					lavaSourcePosition = sourcePosition;
 				}
@@ -615,17 +615,16 @@ public final class EcosystemNaturalErosionManager {
 		if (world == null || pos == null) {
 			return false;
 		}
-		return world.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
-			|| world.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER);
+		return world.getFluidState(pos).getType() == Fluids.WATER
+			|| world.getFluidState(pos.above()).getType() == Fluids.WATER;
 	}
 
 	private static boolean isSurfaceFluidSource(
 		ServerLevel world,
 		LevelChunk activeChunk,
-		BlockPos fluidPosition,
-		net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> fluidTag
+		BlockPos fluidPosition
 	) {
-		if (world == null || fluidPosition == null || fluidTag == null) {
+		if (world == null || fluidPosition == null) {
 			return false;
 		}
 		LevelChunk chunk = activeChunk != null
@@ -653,7 +652,7 @@ public final class EcosystemNaturalErosionManager {
 
 	private static boolean isErosionFluid(net.minecraft.world.level.material.FluidState fluidState) {
 		return fluidState != null
-			&& (fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA));
+			&& (fluidState.getType() == Fluids.WATER || fluidState.getType() == Fluids.LAVA);
 	}
 
 	private static NaturalErosionConfigManager.Settings currentSettings() {
